@@ -8,11 +8,14 @@ button,input,textarea,select{font:inherit;color:inherit;background:white;border:
 .summary{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:14px}.metric,article,aside,.panel{background:white;border:1px solid #e0e5ef;border-radius:14px;padding:17px 20px}.metric b{display:block;font-size:26px;letter-spacing:-1px}.metric:first-child{background:#23345a;color:white}.metric:first-child small{color:#d8e3ff}progress{width:100%;height:7px;border:0;border-radius:9px;overflow:hidden;background:#e6eaf3}progress::-webkit-progress-bar{background:#e6eaf3}progress::-webkit-progress-value{background:var(--bar,#506ae6);border-radius:8px}.tools{margin:24px 0 14px}.tools input{width:225px}.tools button{background:transparent;border-color:transparent}.tools .active{color:#384cce;background:#e1e6ff}.scroll{overflow:auto;max-height:70vh;border:1px solid #dce2ed;border-radius:14px;background:#edf1f7}
 .grid{display:grid;grid-template-columns:165px repeat(4,minmax(210px,1fr));min-width:1005px}.head,aside,.cell{border:solid #dbe1ec;border-width:0 1px 1px 0;padding:12px}.head{position:sticky;top:0;background:#fafbfe;z-index:3;font-weight:600;padding:15px}.head span{float:right;color:#55637e}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--c)}aside{border-radius:0;background:#f9fbfe;position:sticky;left:0;z-index:2;overflow-wrap:anywhere;padding:18px 13px}aside b{display:block;margin:9px 0 4px}.avatar{background:var(--bg);color:var(--ink);border-radius:50%;display:grid;place-items:center;width:37px;height:37px;font-weight:bold}.cell{padding:10px;min-height:160px}.cell.over{background:#dce4ff;outline:2px dashed #495ed5;outline-offset:-4px}article{padding:13px;border-radius:10px;box-shadow:0 2px 3px #17244808;margin-bottom:9px;cursor:grab;overflow-wrap:anywhere}article:hover,article:focus{border-color:#98a5da}article h3{margin:10px 0 14px;font-size:14px;font-weight:600}article .row{gap:6px}em{font:600 11px "Segoe UI",sans-serif;border-radius:5px;padding:4px 7px;background:var(--bg);color:var(--ink)}article p{font-size:12px;margin-bottom:10px;color:#946015}.red{color:#b93748}.add{width:100%;padding:4px;color:#738099;border:1px dashed transparent;background:transparent;font-size:17px}.add:hover{border-color:#aab8cf}footer{font-size:12px;margin:18px 0 30px}footer button{padding:5px 9px}dialog{border:none;border-radius:18px;padding:24px;width:min(490px,95vw);color:inherit}dialog::backdrop{background:#101f3c70}label{display:grid;gap:4px;font-size:13px;margin:12px 0;flex:1}textarea{resize:vertical;min-height:70px}form .row{align-items:flex-end}form .row label{min-width:130px}form a{color:#4658d8}.panel{margin-top:12px;overflow-wrap:anywhere}a{color:inherit}#message{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#142341;color:white;border-radius:10px;padding:12px 20px;z-index:8}#message:empty{display:none}
 @media(max-width:760px){.summary{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:12px}.metric b{font-size:22px}header{gap:8px}header .push{margin:0}.tools{gap:5px}.tools input{width:100%}.grid{grid-template-columns:115px repeat(4,225px);min-width:1015px}aside{padding:10px}.head:first-child{position:sticky;left:0;z-index:5}nav{margin:16px 0}.tools .push{margin:0}}
+.queue{display:grid;grid-template-columns:110px minmax(180px,1fr) 150px 135px auto;align-items:center;gap:14px;padding:15px 18px;margin:0;border-bottom:1px solid #e3e7f0;overflow-wrap:anywhere}
+.queue:last-child{border:0}.queue button:first-of-type{text-align:left;padding:0;border:0;background:none}.queue button:first-of-type:hover{color:#4054cc}.queue em{justify-self:start}.queue small{display:block}.queuebox{padding:0;overflow:hidden}.queue .take{color:#364ccc;background:#eff2ff;border-color:transparent}.queue .take:hover{border-color:#6375da}
+@media(max-width:850px){.queue{grid-template-columns:1fr auto;gap:10px}.queue button:first-of-type{grid-column:1/-1;grid-row:1}.queue .take{grid-column:2;grid-row:3}}
 </style>
 <header><strong><i></i>Темп</strong><select id="sprints" aria-label="Выбрать спринт"></select><button id="newSprint">＋ Спринт</button><button class="push" id="settings">Настройки спринта</button></header>
 <main><nav><div><h1 id="title"></h1><p id="subtitle"></p></div><button class="push" id="team">Участники</button><button class="primary" id="newTask">＋ Задача</button></nav>
 <section class="summary" id="stats"></section>
-<div class="tools"><button id="board" class="active">Доска</button><button id="load">Загрузка</button><button id="retro">Ретро</button><input id="search" class="push" type="search" placeholder="Поиск по задачам" aria-label="Поиск"><select id="filter" aria-label="Исполнитель"></select></div>
+<div class="tools"><button id="board" class="active">Доска</button><button id="backlog">Бэклог</button><button id="load">Загрузка</button><button id="retro">Ретро</button><input id="search" class="push" type="search" placeholder="Поиск по задачам" aria-label="Поиск"><select id="filter" aria-label="Исполнитель"></select></div>
 <div id="view"></div></main>
 <footer><span id="storage">Данные только в этом браузере</span><button id="undo" disabled>Отменить</button><button class="push" id="export">Скачать JSON</button><button id="import">Импорт</button><input hidden type="file" id="file" accept=".json"></footer>
 <dialog id="modal"><form id="form"></form></dialog><div role="status" id="message"></div>
@@ -32,7 +35,7 @@ let tasks=[
 return {current:0,list:[{name:'Спринт 01 · Демо',goal:'Упростить оформление заказа',start:day(-4),end:day(4),cap:6,people,tasks,retro:''}]}}
 let db,previous,mode='board',timer,drag;
 function valid(x){return typeof x==='string'}
-function check(d){return d&&Array.isArray(d.list)&&Number.isInteger(d.current)&&d.list[d.current]&&d.list.every(b=>b&&[b.name,b.goal,b.start,b.end,b.retro].every(valid)&&b.cap>0&&Number.isFinite(b.cap)&&Array.isArray(b.people)&&b.people.length&&b.people.every(valid)&&Array.isArray(b.tasks)&&new Set(b.tasks.map(t=>t.id)).size===b.tasks.length&&b.tasks.every(t=>Number.isSafeInteger(t.id)&&Number.isInteger(t.p)&&b.people[t.p]&&Number.isInteger(t.s)&&states[t.s]&&Number.isFinite(t.h)&&t.h>=0&&[t.t,t.tag,t.note,t.r,t.date,t.url].every(valid)&&(!t.url||/^https?:\/\//i.test(t.url))))}
+function check(d){return d&&(!('backlog' in d)||Array.isArray(d.backlog)&&d.backlog.every(t=>valid(t.owner)&&[0,1,2].includes(t.priority)&&t.s===0&&t.p===0)&&check({current:0,list:[{name:'',goal:'',start:'',end:'',retro:'',cap:6,people:['—'],tasks:d.backlog}]}))&&Array.isArray(d.list)&&Number.isInteger(d.current)&&d.list[d.current]&&d.list.every(b=>b&&[b.name,b.goal,b.start,b.end,b.retro].every(valid)&&b.cap>0&&Number.isFinite(b.cap)&&Array.isArray(b.people)&&b.people.length&&b.people.every(valid)&&Array.isArray(b.tasks)&&new Set(b.tasks.map(t=>t.id)).size===b.tasks.length&&b.tasks.every(t=>Number.isSafeInteger(t.id)&&Number.isInteger(t.p)&&b.people[t.p]&&Number.isInteger(t.s)&&states[t.s]&&Number.isFinite(t.h)&&t.h>=0&&[t.t,t.tag,t.note,t.r,t.date,t.url].every(valid)&&(!t.url||/^https?:\/\//i.test(t.url))))}
 try{db=JSON.parse(localStorage.getItem(key));if(!check(db))db=demo()}catch{db=demo()}
 const sprint=()=>db.list[db.current];
 function toast(t){$('message').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',3500)}
@@ -42,14 +45,20 @@ $('undo').onclick=()=>{db=JSON.parse(previous);previous=null;save();render(true)
 function options(arr,i){return arr.map((v,k)=>'<option value="'+k+'" '+(k==i?'selected':'')+'>'+esc(v)+'</option>').join('')}
 function bar(a,b){return '<progress style="--bar:'+(a>b?'#df6357':'#4bc7a5')+'" max="'+(b||1)+'" value="'+a+'"></progress>'}
 function render(reset=false){
+db.backlog??=[];
+let queue=mode==='backlog';
+$('backlog').textContent='Бэклог · '+db.backlog.length;
+$('newTask').textContent=queue?'＋ В бэклог':'＋ Задача';
 let b=sprint(),all=b.tasks,done=all.filter(t=>t.s===3),open=all.filter(t=>t.s!==3),n=done.length;
 $('undo').disabled=!previous;$('sprints').innerHTML=options(db.list.map(x=>x.name),db.current);
 $('title').textContent=b.name;$('subtitle').textContent=fmt(b.start)+' — '+fmt(b.end)+' · '+b.goal;
 let sel=reset?'':$('filter').value;
 $('filter').innerHTML='<option value="">Вся команда</option>'+options(b.people,sel===''?-1:+sel);
 $('stats').innerHTML=[['Выполнение',pct(n,all.length)+'%',bar(n,all.length)],['Готово',n+' из '+all.length,sum(done)+' ч по оценке'],['В работе',all.filter(t=>t.s===1).length,'На паузе · '+all.filter(t=>t.s===2).length],['Осталось',sum(open)+' ч','Просрочено · '+open.filter(t=>t.date&&t.date<day()).length]].map(([l,v,h])=>'<div class="metric"><small>'+l+'</small><b>'+v+'</b><small>'+h+'</small></div>').join('');
-for(let m of ['board','load','retro'])$(m).className=m===mode?'active':'';
-$('search').hidden=mode!=='board';$('filter').hidden=mode==='retro';
+for(let m of ['board','backlog','load','retro'])$(m).className=m===mode?'active':'';
+$('search').hidden=mode!=='board'&&!queue;$('filter').hidden=mode==='retro'||queue;
+$('stats').style.display=queue?'none':'';
+if(queue){showBacklog();return}
 let q=$('search').value.toLowerCase(),list=all.filter(t=>(sel===''||t.p==sel)&&(mode!=='board'||[t.t,t.tag,t.note,t.r,t.id].join(' ').toLowerCase().includes(q)));
 let days=0;for(let d=new Date(b.start+'T12:00');d<=new Date(b.end+'T12:00')&&days<366;d.setDate(d.getDate()+1))if(d.getDay()%6)days++;
 let html='<div class="scroll"><div class="grid"><div class="head">Команда</div>'+states.map((s,i)=>'<div class="head"><i class="dot" style="--c:'+colors[i]+'"></i>'+s+'<span>'+list.filter(t=>t.s===i).length+'</span></div>').join('');
@@ -70,16 +79,45 @@ const field=(l,n,v='',type='text',extra='')=>'<label>'+l+'<input name="'+n+'" ty
 function form(title,html,submit,del){
 let f=$('form');f.innerHTML='<h2>'+title+'</h2>'+html+row(del?'<button type="button" class="red" id="delete">Удалить</button>':'','<button type="button" class="push" id="cancel">Отмена</button>','<button class="primary">Сохранить</button>');
 $('cancel').onclick=()=>$('modal').close();if(del)$('delete').onclick=()=>{if(confirm('Удалить задачу?')){change(del);$('modal').close()}};
-f.onsubmit=e=>{e.preventDefault();let err=submit(Object.fromEntries(new FormData(f)));if(err)alert(err);else $('modal').close()};$('modal').showModal()
+f.onsubmit=e=>{e.preventDefault();let err=submit(Object.fromEntries(new FormData(f)),e.submitter?.id);if(err)alert(err);else $('modal').close()};$('modal').showModal()
+}
+const priorities=['Высокий','Средний','Низкий'];
+function availableId(list,id){
+if(id!=null&&!list.some(t=>t.id===id))return id;
+let used=new Set([...db.backlog,...db.list.flatMap(b=>b.tasks)].map(t=>t.id));
+let n=1;for(let v of used)if(v>=n&&v<Number.MAX_SAFE_INTEGER)n=v+1;
+while(used.has(n))n++;return n
+}
+function showBacklog(){
+let q=$('search').value.trim().toLowerCase(),items=db.backlog.filter(t=>[t.t,t.tag,t.note,t.owner,t.id].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.priority-b.priority);
+$('view').innerHTML='<div class="row"><h2>Общий бэклог</h2><small>'+items.length+' задач · '+sum(items)+' ч</small></div><p>Задачи вне спринтов. Для планирования выбран «'+esc(sprint().name)+'».</p><div class="panel queuebox">'+(items.map(t=>
+'<div class="queue"><em style="'+tone([2,0,1][t.priority])+'">'+priorities[t.priority]+'</em><button onclick="edit('+t.id+')">'+esc(t.t)+'<small>#'+t.id+' · '+esc(t.tag||'Без направления')+'</small></button><span>'+esc(t.owner||'Не назначен')+'</span><span>'+t.h+' ч '+(t.date?'· '+esc(fmt(t.date)):'')+'</span><button class="take" onclick="plan('+t.id+')">В спринт →</button></div>').join('')||'<section style="padding:28px">'+(q?'Поиск не дал результатов':'Бэклог пуст. Добавьте задачу или верните её из спринта.')+'</section>')+'</div>'
+}
+function plan(id){
+let b=sprint(),t=db.backlog.find(t=>t.id===id);
+form('Добавить в спринт','<p>'+esc(b.name)+' · '+esc(t.t)+' · '+t.h+' ч</p><label>Исполнитель<select name="p" required><option value="">Выберите участника</option>'+options(b.people,b.people.indexOf(t.owner))+'</select></label>'+field('Срок','date',t.date,'date'),d=>{
+change(()=>{db.backlog.splice(db.backlog.indexOf(t),1);b.tasks.push({...t,id:availableId(b.tasks,t.id),p:+d.p,s:0,date:d.date})});toast('Задача добавлена в «'+b.name+'»')
+})
 }
 function edit(id,p=0,s=0){
-let b=sprint(),old=b.tasks.find(t=>t.id===id),t=old||{t:'',tag:'',h:1,date:'',note:'',r:'',url:''};
+let b=sprint(),queue=mode==='backlog',tasks=queue?db.backlog:b.tasks,old=tasks.find(t=>t.id===id),t=old||{t:'',tag:'',h:1,date:'',note:'',r:'',url:''};
 if(old&&arguments.length===1){p=t.p;s=t.s}
-form(old?'Задача #'+id:'Новая задача',field('Название','t',t.t,'text','required maxlength="200"')+row('<label>Исполнитель<select name="p">'+options(b.people,p)+'</select></label>','<label>Статус<select id="status" name="s">'+options(states,s)+'</select></label>')+'<div id="pause">'+field('Причина паузы и следующий шаг','r',t.r)+'</div>'+row(field('Оценка, ч','h',t.h,'number','min="0" max="9999" step="0.5" required'),field('Срок','date',t.date,'date'))+field('Направление','tag',t.tag)+field('Ссылка на задачу','url',t.url,'url')+(t.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.url)+'">Открыть ссылку ↗</a>':'')+'<label>Описание и критерии готовности<textarea name="note">'+esc(t.note)+'</textarea></label>',d=>{
-if(!d.t.trim()||(+d.s===2&&!d.r.trim()))return 'Заполните название и причину паузы для приостановленной задачи';
+form(old?'Задача #'+id:'Новая задача',field('Название','t',t.t,'text','required maxlength="200"')+(queue?row('<label>Исполнитель<select name="owner"><option value="">Не назначен</option>'+[...new Set([...b.people,t.owner].filter(Boolean))].map(n=>'<option '+(n===t.owner?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></label>','<label>Приоритет<select name="priority">'+options(priorities,t.priority??1)+'</select></label>'):row('<label>Исполнитель<select name="p">'+options(b.people,p)+'</select></label>','<label>Статус<select id="status" name="s">'+options(states,s)+'</select></label>')+'<div id="pause">'+field('Причина паузы и следующий шаг','r',t.r)+'</div>')+row(field('Оценка, ч','h',t.h,'number','min="0" max="9999" step="0.5" required'),field('Срок','date',t.date,'date'))+field('Направление','tag',t.tag)+field('Ссылка на задачу','url',t.url,'url')+(t.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.url)+'">Открыть ссылку ↗</a>':'')+'<label>Описание и критерии готовности<textarea name="note">'+esc(t.note)+'</textarea></label>',(d,action)=>{
+let returning=action==='returnTask';
+if(!d.t.trim()||(!returning&&+d.s===2&&!d.r.trim()))return 'Заполните название и причину паузы для приостановленной задачи';
 if(d.url&&!/^https?:\/\//i.test(d.url))return 'Укажите ссылку с https:// или http://';
-change(()=>{let data={...d,p:+d.p,s:+d.s,h:+d.h,id:id??Math.max(0,...b.tasks.map(v=>v.id))+1};if(old)Object.assign(old,data);else b.tasks.push(data);$('search').value='';mode='board'})
-},old?()=>b.tasks.splice(b.tasks.indexOf(old),1):null);
+if(queue||returning){
+change(()=>{
+let data={...d,h:+d.h,p:0,s:0,owner:queue?d.owner:b.people[+d.p],priority:queue?+d.priority:t.priority??1,r:queue?t.r:d.r,id:returning?availableId(db.backlog,id):id??availableId(db.backlog)};
+if(returning)tasks.splice(tasks.indexOf(old),1);
+if(queue&&old)Object.assign(old,data);else db.backlog.push(data);
+$('search').value=''
+});if(returning)toast('Задача перенесена в бэклог');return
+}
+change(()=>{let data={...d,p:+d.p,s:+d.s,h:+d.h,id:id??availableId(b.tasks)};if(old)Object.assign(old,data);else b.tasks.push(data);$('search').value='';mode='board'})
+},old?()=>tasks.splice(tasks.indexOf(old),1):null);
+if(queue)return;
+if(old)$('form').insertAdjacentHTML('beforeend','<button id="returnTask" type="submit" style="width:100%;margin-top:12px">Перенести в бэклог</button>');
 $('status').onchange=()=>$('pause').hidden=$('status').value!=='2';$('status').onchange()
 }
 let view=$('view');
@@ -98,7 +136,7 @@ change(()=>{b.tasks.forEach(t=>t.p=people.indexOf(names[t.p]));b.people=people})
 $('settings').onclick=()=>configure(false);$('newSprint').onclick=()=>configure(true);$('newTask').onclick=()=>edit(null,+$('filter').value);
 $('sprints').onchange=e=>{db.current=+e.target.value;previous=null;$('search').value='';save();render(true)};
 $('filter').onchange=$('search').oninput=()=>render();
-for(let m of ['board','load','retro'])$(m).onclick=()=>{mode=m;render()};
+for(let m of ['board','backlog','load','retro'])$(m).onclick=()=>{mode=m;render()};
 $('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='sprints-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!check(data))throw Error();if(confirm('Заменить все локальные спринты данными из файла?'))change(()=>{db=data;$('search').value=''})}catch{alert('Файл не соответствует формату доски')}e.target.value=''};
 render();
