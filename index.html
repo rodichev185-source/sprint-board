@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Темп · Доска спринта</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#19253e;font:14px/1.45 "Segoe UI",Arial,sans-serif}header,nav,.row,.tools,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:#15233d;color:white;padding:15px 3%;gap:30px}strong{font-size:21px;letter-spacing:-.7px}strong i{display:inline-block;width:7px;height:20px;transform:skew(-20deg);background:#66e6bd;box-shadow:10px 0 #91a1ff;margin:0 20px 0 4px;vertical-align:-2px}
+button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #dce1ea;padding:9px 13px;border-radius:9px;min-width:0}button,select{cursor:pointer}button{font-weight:600}button:hover,select:hover{border-color:#6375da;background:#f1f3ff}header button,header select{background:#243553;border-color:#40506a;color:white}header :is(button,select):hover{background:#354a70}header select{max-width:45vw}main,footer{padding:0 3%}nav{margin:28px 0 20px}.push{margin-left:auto}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-1px}p,small,footer{color:#65718a}small{font-size:12px}.primary,.primary:hover{color:white;background:#4658d8;border-color:#4658d8}.primary:hover{background:#3345b9}
+.summary{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr;gap:14px}.metric,article,aside,.panel{background:white;border:1px solid #e0e5ef;border-radius:14px;padding:17px 20px}.metric b{display:block;font-size:26px;letter-spacing:-1px}.metric:first-child{background:#23345a;color:white}.metric:first-child small{color:#d8e3ff}progress{width:100%;height:7px;border:0;border-radius:9px;overflow:hidden;background:#e6eaf3}progress::-webkit-progress-bar{background:#e6eaf3}progress::-webkit-progress-value{background:var(--bar,#506ae6);border-radius:8px}.tools{margin:24px 0 14px}.tools input{width:225px}.tools button{background:transparent;border-color:transparent}.tools .active{color:#384cce;background:#e1e6ff}.scroll{overflow:auto;max-height:70vh;border:1px solid #dce2ed;border-radius:14px;background:#edf1f7}
+.grid{display:grid;grid-template-columns:165px repeat(4,minmax(210px,1fr));min-width:1005px}.head,aside,.cell{border:solid #dbe1ec;border-width:0 1px 1px 0;padding:12px}.head{position:sticky;top:0;background:#fafbfe;z-index:3;font-weight:600;padding:15px}.head span{float:right;color:#55637e}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--c)}aside{border-radius:0;background:#f9fbfe;position:sticky;left:0;z-index:2;overflow-wrap:anywhere;padding:18px 13px}aside b{display:block;margin:9px 0 4px}.avatar{background:var(--bg);color:var(--ink);border-radius:50%;display:grid;place-items:center;width:37px;height:37px;font-weight:bold}.cell{padding:10px;min-height:160px}.cell.over{background:#dce4ff;outline:2px dashed #495ed5;outline-offset:-4px}article{padding:13px;border-radius:10px;box-shadow:0 2px 3px #17244808;margin-bottom:9px;cursor:grab;overflow-wrap:anywhere}article:hover,article:focus{border-color:#98a5da}article h3{margin:10px 0 14px;font-size:14px;font-weight:600}article .row{gap:6px}em{font:600 11px "Segoe UI",sans-serif;border-radius:5px;padding:4px 7px;background:var(--bg);color:var(--ink)}article p{font-size:12px;margin-bottom:10px;color:#946015}.red{color:#b93748}.add{width:100%;padding:4px;color:#738099;border:1px dashed transparent;background:transparent;font-size:17px}.add:hover{border-color:#aab8cf}footer{font-size:12px;margin:18px 0 30px}footer button{padding:5px 9px}dialog{border:none;border-radius:18px;padding:24px;width:min(490px,95vw);color:inherit}dialog::backdrop{background:#101f3c70}label{display:grid;gap:4px;font-size:13px;margin:12px 0;flex:1}textarea{resize:vertical;min-height:70px}form .row{align-items:flex-end}form .row label{min-width:130px}form a{color:#4658d8}.panel{margin-top:12px;overflow-wrap:anywhere}a{color:inherit}#message{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#142341;color:white;border-radius:10px;padding:12px 20px;z-index:8}#message:empty{display:none}
+@media(max-width:760px){.summary{grid-template-columns:1fr 1fr;gap:8px}.metric{padding:12px}.metric b{font-size:22px}header{gap:8px}header .push{margin:0}.tools{gap:5px}.tools input{width:100%}.grid{grid-template-columns:115px repeat(4,225px);min-width:1015px}aside{padding:10px}.head:first-child{position:sticky;left:0;z-index:5}nav{margin:16px 0}.tools .push{margin:0}}
+</style>
+<header><strong><i></i>Темп</strong><select id="sprints" aria-label="Выбрать спринт"></select><button id="newSprint">＋ Спринт</button><button class="push" id="settings">Настройки спринта</button></header>
+<main><nav><div><h1 id="title"></h1><p id="subtitle"></p></div><button class="push" id="team">Участники</button><button class="primary" id="newTask">＋ Задача</button></nav>
+<section class="summary" id="stats"></section>
+<div class="tools"><button id="board" class="active">Доска</button><button id="load">Загрузка</button><button id="retro">Ретро</button><input id="search" class="push" type="search" placeholder="Поиск по задачам" aria-label="Поиск"><select id="filter" aria-label="Исполнитель"></select></div>
+<div id="view"></div></main>
+<footer><span id="storage">Данные только в этом браузере</span><button id="undo" disabled>Отменить</button><button class="push" id="export">Скачать JSON</button><button id="import">Импорт</button><input hidden type="file" id="file" accept=".json"></footer>
+<dialog id="modal"><form id="form"></form></dialog><div role="status" id="message"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),key='temp-board-v1',states=['Нужно сделать','В работе','На паузе','Готово'],colors=['#8997b1','#5265df','#ec9b30','#23af84'],palette=[['#e3e7ff','#434ab7'],['#cff3eb','#146c5a'],['#ffe9d0','#965216'],['#f0e2ff','#7941a1']],tone=i=>'--bg:'+palette[i%4][0]+';--ink:'+palette[i%4][1];
+function day(n=0){let d=new Date();d.setDate(d.getDate()+n);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const fmt=d=>d?d.slice(8)+'.'+d.slice(5,7):'',sum=t=>t.reduce((a,b)=>a+b.h,0),pct=(a,b)=>b?Math.round(a*100/b):0;
+function demo(){
+let people=['Анна Белова','Максим Орлов','Лиза Соколова','Павел Миронов'];
+let tasks=[
+[0,0,'Уточнить правила возврата',3,0,2],[0,1,'Согласовать сценарий оформления заказа',5,0,1],[0,3,'Собрать обратную связь от покупателей',4,0,-1],
+[1,1,'Добавить выбор пункта выдачи',6,1,1],[1,2,'Проверить расчёт стоимости доставки',4,1,0,'Ждём тестовые тарифы'],[1,3,'Настроить уведомления о заказе',4,1,-2],
+[2,0,'Проверить мобильную версию',4,2,3],[2,1,'Протестировать оплату по ссылке',6,2,1],[2,3,'Подготовить тестовые заказы',3,2,-1],[2,3,'Проверить скидки в корзине',2,2,-2],
+[3,0,'Обновить иконки способов доставки',2,3,2],[3,3,'Подготовить макет корзины',5,3,-2],[3,3,'Согласовать состояния кнопок',2,3,-1]
+].map(([p,s,t,h,k,n,r=''],i)=>({id:i+1,p,s,t,h,tag:['Аналитика','Разработка','Проверка','Дизайн'][k],date:day(n),r,url:'',note:''}));
+return {current:0,list:[{name:'Спринт 01 · Демо',goal:'Упростить оформление заказа',start:day(-4),end:day(4),cap:6,people,tasks,retro:''}]}}
+let db,previous,mode='board',timer,drag;
+function valid(x){return typeof x==='string'}
+function check(d){return d&&Array.isArray(d.list)&&Number.isInteger(d.current)&&d.list[d.current]&&d.list.every(b=>b&&[b.name,b.goal,b.start,b.end,b.retro].every(valid)&&b.cap>0&&Number.isFinite(b.cap)&&Array.isArray(b.people)&&b.people.length&&b.people.every(valid)&&Array.isArray(b.tasks)&&new Set(b.tasks.map(t=>t.id)).size===b.tasks.length&&b.tasks.every(t=>Number.isSafeInteger(t.id)&&Number.isInteger(t.p)&&b.people[t.p]&&Number.isInteger(t.s)&&states[t.s]&&Number.isFinite(t.h)&&t.h>=0&&[t.t,t.tag,t.note,t.r,t.date,t.url].every(valid)&&(!t.url||/^https?:\/\//i.test(t.url))))}
+try{db=JSON.parse(localStorage.getItem(key));if(!check(db))db=demo()}catch{db=demo()}
+const sprint=()=>db.list[db.current];
+function toast(t){$('message').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('message').textContent='',3500)}
+function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{$('storage').textContent='Сохранение недоступно. Скачайте JSON.'}}
+function change(fn){previous=JSON.stringify(db);fn();save();render(true)}
+$('undo').onclick=()=>{db=JSON.parse(previous);previous=null;save();render(true)};
+function options(arr,i){return arr.map((v,k)=>'<option value="'+k+'" '+(k==i?'selected':'')+'>'+esc(v)+'</option>').join('')}
+function bar(a,b){return '<progress style="--bar:'+(a>b?'#df6357':'#4bc7a5')+'" max="'+(b||1)+'" value="'+a+'"></progress>'}
+function render(reset=false){
+let b=sprint(),all=b.tasks,done=all.filter(t=>t.s===3),open=all.filter(t=>t.s!==3),n=done.length;
+$('undo').disabled=!previous;$('sprints').innerHTML=options(db.list.map(x=>x.name),db.current);
+$('title').textContent=b.name;$('subtitle').textContent=fmt(b.start)+' — '+fmt(b.end)+' · '+b.goal;
+let sel=reset?'':$('filter').value;
+$('filter').innerHTML='<option value="">Вся команда</option>'+options(b.people,sel===''?-1:+sel);
+$('stats').innerHTML=[['Выполнение',pct(n,all.length)+'%',bar(n,all.length)],['Готово',n+' из '+all.length,sum(done)+' ч по оценке'],['В работе',all.filter(t=>t.s===1).length,'На паузе · '+all.filter(t=>t.s===2).length],['Осталось',sum(open)+' ч','Просрочено · '+open.filter(t=>t.date&&t.date<day()).length]].map(([l,v,h])=>'<div class="metric"><small>'+l+'</small><b>'+v+'</b><small>'+h+'</small></div>').join('');
+for(let m of ['board','load','retro'])$(m).className=m===mode?'active':'';
+$('search').hidden=mode!=='board';$('filter').hidden=mode==='retro';
+let q=$('search').value.toLowerCase(),list=all.filter(t=>(sel===''||t.p==sel)&&(mode!=='board'||[t.t,t.tag,t.note,t.r,t.id].join(' ').toLowerCase().includes(q)));
+let days=0;for(let d=new Date(b.start+'T12:00');d<=new Date(b.end+'T12:00')&&days<366;d.setDate(d.getDate()+1))if(d.getDay()%6)days++;
+let html='<div class="scroll"><div class="grid"><div class="head">Команда</div>'+states.map((s,i)=>'<div class="head"><i class="dot" style="--c:'+colors[i]+'"></i>'+s+'<span>'+list.filter(t=>t.s===i).length+'</span></div>').join('');
+if(mode==='load')html='<p>План на весь спринт · '+days+' будних дней × '+b.cap+' ч на человека. Выходные исключены. Оценки включают завершённые задачи.</p>';
+b.people.forEach((name,p)=>{
+if(sel!==''&&p!=sel)return;
+let ts=list.filter(t=>t.p===p),h=sum(ts),cap=days*b.cap,left=sum(ts.filter(t=>t.s!==3));
+if(mode==='load'){html+='<section class="panel"><div class="row"><b>'+esc(name)+'</b><span class="push">'+h+' / '+cap+' ч</span></div>'+bar(h,cap)+'<p>Осталось '+left+' ч · '+(h>cap?'Перегрузка на '+(h-cap):'Свободно '+(cap-h))+' ч</p></section>';return}
+html+='<aside><div class="avatar" style="'+tone(p)+'">'+esc(name.split(/\s+/).slice(0,2).map(v=>v[0]).join(''))+'</div><b>'+esc(name)+'</b><small>'+ts.length+' задач · '+h+' ч</small><br>'+bar(h-left,h)+'<small>Осталось '+left+' ч</small></aside>';
+states.forEach((s,i)=>{html+='<div class="cell" data-p="'+p+'" data-s="'+i+'">'+ts.filter(t=>t.s===i).map(card).join('')+'<button class="add" aria-label="Добавить задачу" onclick="edit(null,'+p+','+i+')">＋</button></div>'});
+});
+if(mode==='retro')html='<div class="panel"><h2>Ретроспектива · '+fmt(b.end)+'</h2><p>Что получилось? Что мешало? Что изменим в следующем спринте?</p><textarea id="notes" style="width:100%;height:170px;margin:15px 0" placeholder="Итоги и договорённости">'+esc(b.retro)+'</textarea><p>Записи сохраняются автоматически</p></div><div class="panel"><h2>На паузе</h2>'+all.filter(t=>t.s===2).map(card).join('')+'</div>';
+$('view').innerHTML=html+(mode==='board'?'</div></div>':'');
+if($('notes'))$('notes').oninput=e=>{b.retro=e.target.value;save()}
+}
+function card(t){let k=[...t.tag].reduce((a,c)=>a+c.charCodeAt(0),0)%4;return '<article draggable="true" tabindex="0" role="button" data-id="'+t.id+'" onclick="edit('+t.id+')" onkeydown="if(event.key===\'Enter\')this.click()"><div class="row"><em style="'+tone(k)+'">'+esc(t.tag||'Задача')+'</em><small class="push">#'+t.id+'</small></div><h3>'+esc(t.t)+'</h3>'+(t.s===2?'<p>'+esc(t.r)+'</p>':'')+'<div class="row"><small>'+t.h+' ч</small><small class="push '+(t.s!==3&&t.date&&t.date<day()?'red':'')+'">'+(t.s===3?'✓ Готово':t.date===day()?'Сегодня':esc(fmt(t.date)))+'</small></div></article>'}
+const field=(l,n,v='',type='text',extra='')=>'<label>'+l+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+extra+'></label>',row=(...items)=>'<div class="row">'+items.join('')+'</div>';
+function form(title,html,submit,del){
+let f=$('form');f.innerHTML='<h2>'+title+'</h2>'+html+row(del?'<button type="button" class="red" id="delete">Удалить</button>':'','<button type="button" class="push" id="cancel">Отмена</button>','<button class="primary">Сохранить</button>');
+$('cancel').onclick=()=>$('modal').close();if(del)$('delete').onclick=()=>{if(confirm('Удалить задачу?')){change(del);$('modal').close()}};
+f.onsubmit=e=>{e.preventDefault();let err=submit(Object.fromEntries(new FormData(f)));if(err)alert(err);else $('modal').close()};$('modal').showModal()
+}
+function edit(id,p=0,s=0){
+let b=sprint(),old=b.tasks.find(t=>t.id===id),t=old||{t:'',tag:'',h:1,date:'',note:'',r:'',url:''};
+if(old&&arguments.length===1){p=t.p;s=t.s}
+form(old?'Задача #'+id:'Новая задача',field('Название','t',t.t,'text','required maxlength="200"')+row('<label>Исполнитель<select name="p">'+options(b.people,p)+'</select></label>','<label>Статус<select id="status" name="s">'+options(states,s)+'</select></label>')+'<div id="pause">'+field('Причина паузы и следующий шаг','r',t.r)+'</div>'+row(field('Оценка, ч','h',t.h,'number','min="0" max="9999" step="0.5" required'),field('Срок','date',t.date,'date'))+field('Направление','tag',t.tag)+field('Ссылка на задачу','url',t.url,'url')+(t.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(t.url)+'">Открыть ссылку ↗</a>':'')+'<label>Описание и критерии готовности<textarea name="note">'+esc(t.note)+'</textarea></label>',d=>{
+if(!d.t.trim()||(+d.s===2&&!d.r.trim()))return 'Заполните название и причину паузы для приостановленной задачи';
+if(d.url&&!/^https?:\/\//i.test(d.url))return 'Укажите ссылку с https:// или http://';
+change(()=>{let data={...d,p:+d.p,s:+d.s,h:+d.h,id:id??Math.max(0,...b.tasks.map(v=>v.id))+1};if(old)Object.assign(old,data);else b.tasks.push(data);$('search').value='';mode='board'})
+},old?()=>b.tasks.splice(b.tasks.indexOf(old),1):null);
+$('status').onchange=()=>$('pause').hidden=$('status').value!=='2';$('status').onchange()
+}
+let view=$('view');
+view.ondragstart=e=>{let a=e.target.closest('article');if(a){drag=+a.dataset.id;e.dataTransfer.setData('text/plain',drag)}};
+view.ondragover=e=>{let c=e.target.closest('.cell');if(c&&drag!=null){e.preventDefault();document.querySelector('.over')?.classList.remove('over');c.classList.add('over')}};
+view.ondragend=()=>{drag=null;document.querySelector('.over')?.classList.remove('over')};
+view.ondrop=e=>{e.preventDefault();let c=e.target.closest('.cell'),t=sprint().tasks.find(t=>t.id===drag);view.ondragend();if(!c||!t)return;let p=+c.dataset.p,s=+c.dataset.s;if(s===2&&t.s!==2)return edit(t.id,p,s);change(()=>Object.assign(t,{p,s}))};
+function configure(fresh){
+let b=sprint();form(fresh?'Новый спринт':'Настройки спринта',field('Название','name',fresh?'':b.name,'text','required')+field('Цель','goal',fresh?'':b.goal)+row(field('Начало','start',fresh?day():b.start,'date','required'),field('Ретро','end',fresh?day(13):b.end,'date','required'))+field('Часов на человека в будний день','cap',b.cap,'number','required min="0.5" max="24" step="0.5"')+(fresh?'<label><span><input type="checkbox" name="carry"> Скопировать незавершённые задачи</span></label>':''),d=>{
+if(!d.name.trim()||d.start>d.end||Date.parse(d.end)-Date.parse(d.start)>365*86400000)return 'Проверьте название и даты. Максимум один год.';
+let carry=d.carry;delete d.carry;d.cap=+d.cap;change(()=>{if(fresh){db.current=db.list.push({...d,people:[...b.people],tasks:carry?b.tasks.filter(t=>t.s!==3).map(t=>({...t})):[],retro:''})-1;mode='board';$('search').value=''}else Object.assign(b,d)})})}
+$('team').onclick=()=>{let b=sprint();form('Участники',b.people.map((n,i)=>field('Участник '+(i+1),'p'+i,n,'text',b.tasks.some(t=>t.p===i)?'required':'')).join('')+field('Добавить участника','add')+'<small>Чтобы удалить участника без задач, очистите его имя.</small>',d=>{
+let names=Object.values(d).map(n=>n.trim()),people=names.filter(Boolean);
+if(!people.length||new Set(people).size!==people.length||b.tasks.some(t=>!names[t.p]))return 'Нужны уникальные имена. Сначала передайте задачи удаляемого участника.';
+change(()=>{b.tasks.forEach(t=>t.p=people.indexOf(names[t.p]));b.people=people})})};
+$('settings').onclick=()=>configure(false);$('newSprint').onclick=()=>configure(true);$('newTask').onclick=()=>edit(null,+$('filter').value);
+$('sprints').onchange=e=>{db.current=+e.target.value;previous=null;$('search').value='';save();render(true)};
+$('filter').onchange=$('search').oninput=()=>render();
+for(let m of ['board','load','retro'])$(m).onclick=()=>{mode=m;render()};
+$('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='sprints-'+day()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!check(data))throw Error();if(confirm('Заменить все локальные спринты данными из файла?'))change(()=>{db=data;$('search').value=''})}catch{alert('Файл не соответствует формату доски')}e.target.value=''};
+render();
+</script></html>
